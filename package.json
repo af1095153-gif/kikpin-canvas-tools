@@ -1,0 +1,62 @@
+{
+  "name": "kikpin-canvas-tools",
+  "version": "1.0.0",
+  "description": "Zero-dependency Pinterest dimension presets, safe-zone math, color palette extraction, and client-side HTML5 Canvas creator utilities by KikPin.",
+  "license": "MIT",
+  "author": "KikPin <contact@kikpin.me> (https://kikpin.me)",
+  "homepage": "https://kikpin.me/tools",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/af1095153-gif/kikpin-canvas-tools.git"
+  },
+  "bugs": {
+    "url": "https://github.com/af1095153-gif/kikpin-canvas-tools/issues"
+  },
+  "keywords": [
+    "pinterest",
+    "canvas",
+    "image-resizer",
+    "color-palette",
+    "aspect-ratio",
+    "creator-tools",
+    "kikpin",
+    "zero-upload"
+  ],
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test test/index.test.mjs",
+    "prepublishOnly": "npm run test"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}
