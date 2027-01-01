@@ -4,7 +4,7 @@ Zero-dependency Pinterest dimension presets, safe-zone math, color palette extra
 
 Works in both **Node.js** (presets, dimension math, aspect ratios, safe zones, text counters, and pixel-buffer palette extraction) and **browsers** (client-side, zero-upload HTML5 Canvas image resizing). Ships as a dual **ESM + CJS** package with full TypeScript declarations.
 
-Try the interactive browser versions of these tools at **[kikpin.me/tools](https://kikpin.me/tools)**.
+**[Live Documentation & Interactive Demo](https://af1095153-gif.github.io/kikpin-canvas-tools/)** — explore the live Pinterest & Open Graph aspect ratio + safe-zone calculator and complete API reference. Try the interactive browser versions of these tools at **[kikpin.me/tools](https://kikpin.me/tools)**.
 
 ## Install
 

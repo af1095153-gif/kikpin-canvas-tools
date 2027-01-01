@@ -1,0 +1,2849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>kikpin-canvas-tools — Pinterest &amp; Canvas Math Documentation + Live Calculator</title>
+  <meta name="description" content="Zero-dependency Pinterest dimension presets, safe-zone math, aspect-ratio calculator, color palette extraction, and client-side HTML5 Canvas utilities by KikPin.">
+  <meta name="theme-color" content="#0F1115">
+  <link rel="canonical" href="https://af1095153-gif.github.io/kikpin-canvas-tools/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23E60023'/%3E%3Cpath d='M9 13V9h4M23 13V9h-4M9 19v4h4M23 19v4h-4' stroke='%23FFFFFF' stroke-width='2.6' fill='none' stroke-linecap='square'/%3E%3Crect x='13' y='13' width='6' height='6' fill='%23FFFFFF'/%3E%3C/svg%3E">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="kikpin-canvas-tools">
+  <meta property="og:title" content="kikpin-canvas-tools — Docs &amp; Live Safe-Zone Calculator">
+  <meta property="og:description" content="Zero-dependency Pinterest presets, Open Graph aspect ratio math, safe-zone insets, palette extraction, and browser-side HTML5 Canvas resizing by KikPin.">
+  <meta property="og:url" content="https://af1095153-gif.github.io/kikpin-canvas-tools/">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="kikpin-canvas-tools — Docs &amp; Live Safe-Zone Calculator">
+  <meta name="twitter:description" content="Zero-dependency Pinterest dimension presets, safe-zone math, palette extraction, and HTML5 Canvas utilities by KikPin.">
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "kikpin-canvas-tools",
+    "description": "Zero-dependency Pinterest dimension presets, safe-zone math, color palette extraction, and client-side HTML5 Canvas creator utilities by KikPin.",
+    "url": "https://af1095153-gif.github.io/kikpin-canvas-tools/",
+    "codeRepository": "https://github.com/af1095153-gif/kikpin-canvas-tools",
+    "programmingLanguage": ["TypeScript", "JavaScript"],
+    "runtimePlatform": ["Node.js", "Browser"],
+    "license": "https://opensource.org/licenses/MIT",
+    "version": "1.0.1",
+    "author": {
+      "@type": "Organization",
+      "name": "KikPin",
+      "url": "https://kikpin.me"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "KikPin",
+      "url": "https://kikpin.me"
+    },
+    "sameAs": [
+      "https://www.npmjs.com/package/kikpin-canvas-tools",
+      "https://github.com/af1095153-gif/kikpin-canvas-tools",
+      "https://kikpin.me/tools"
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0F1115;
+      --bg-elevated: #15181F;
+      --bg-panel: #12151B;
+      --bg-hover: #1C2029;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #F4F6F9;
+      --text-secondary: #C4CBD6;
+      --text-muted: #939CAD;
+      --accent: #E60023;
+      --accent-hover: #FF193C;
+      --accent-soft: rgba(230, 0, 35, 0.12);
+      --accent-soft-strong: rgba(230, 0, 35, 0.22);
+      --success: #2ECC71;
+      --success-soft: rgba(46, 204, 113, 0.14);
+
+      /* Syntax tokens */
+      --tok-kw: #FF758F;
+      --tok-fn: #FFFFFF;
+      --tok-type: #9CD6FF;
+      --tok-str: #A6D9A8;
+      --tok-num: #F6C580;
+      --tok-cmt: #7E889B;
+      --tok-punct: #9BA5B7;
+
+      --font-display: 'Bahnschrift', 'DIN Condensed', 'Roboto Condensed', 'Liberation Sans Narrow', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+      --font-body: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+
+      --container: 1180px;
+      --header-h: 60px;
+      --radius: 6px;
+      --radius-lg: 10px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    a {
+      color: var(--text);
+      text-decoration-color: rgba(255, 255, 255, 0.28);
+      text-underline-offset: 3px;
+      transition: color 0.15s ease, text-decoration-color 0.15s ease;
+    }
+
+    a:hover {
+      color: #FFFFFF;
+      text-decoration-color: var(--accent);
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    code, pre, kbd {
+      font-family: var(--font-mono);
+    }
+
+    .container {
+      width: min(100% - 2rem, var(--container));
+      margin-inline: auto;
+    }
+
+    /* Typography helpers */
+    .display-heading {
+      font-family: var(--font-display);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.015em;
+      line-height: 0.98;
+      margin: 0;
+      color: #FFFFFF;
+    }
+
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 18px;
+      height: 2px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* Sticky Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-h);
+      background: rgba(15, 17, 21, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 1.4rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .site-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .site-nav a {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: none;
+      white-space: nowrap;
+      padding-block: 0.25rem;
+      border-bottom: 2px solid transparent;
+    }
+
+    .site-nav a:hover {
+      color: #FFFFFF;
+      border-bottom-color: var(--accent);
+    }
+
+    .header-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.38rem 0.78rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .header-cta:hover {
+      background: var(--bg-hover);
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 4.5rem 0 3.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-meta {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 0 0 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem 0.85rem;
+    }
+
+    .hero-meta .ver {
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    .hero-meta .sep {
+      color: rgba(255, 255, 255, 0.22);
+    }
+
+    .hero-title {
+      font-size: clamp(2.85rem, 6.8vw, 5.25rem);
+      max-width: 15ch;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-title .accent-dot {
+      color: var(--accent);
+    }
+
+    .hero-lead {
+      font-size: clamp(1rem, 1.55vw, 1.18rem);
+      line-height: 1.62;
+      color: var(--text-secondary);
+      max-width: 64ch;
+      margin: 0 0 2rem;
+    }
+
+    .hero-lead a {
+      color: #FFFFFF;
+      font-weight: 600;
+      text-decoration-color: var(--accent);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 0.75rem;
+      margin-bottom: 3rem;
+    }
+
+    .install-bar {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 0.32rem 0.35rem 0.32rem 0.95rem;
+      gap: 0.9rem;
+      min-height: 46px;
+      max-width: 100%;
+    }
+
+    .install-cmd {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+
+    .install-cmd .prompt {
+      color: var(--accent);
+      user-select: none;
+      margin-right: 0.5rem;
+      font-weight: 700;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      padding: 0.65rem 1.2rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      color: #FFFFFF;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #FFFFFF;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.34rem 0.68rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .copy-btn:hover {
+      background: var(--bg-hover);
+      color: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .copy-btn.copied {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: rgba(46, 204, 113, 0.4);
+    }
+
+    /* Capability strip */
+    .spec-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .spec-item {
+      padding: 1.25rem 1.25rem 1.25rem 0;
+      border-right: 1px solid var(--border);
+    }
+
+    .spec-item + .spec-item {
+      padding-left: 1.25rem;
+    }
+
+    .spec-item:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .spec-value {
+      font-family: var(--font-display);
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.05;
+      letter-spacing: 0.01em;
+    }
+
+    .spec-label {
+      margin-top: 0.3rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Main Sections */
+    .section {
+      padding: 4.5rem 0;
+      border-bottom: 1px solid var(--border);
+      scroll-margin-top: calc(var(--header-h) + 1rem);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 2.2rem;
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 4.2vw, 3rem);
+    }
+
+    .section-desc {
+      margin: 0.65rem 0 0;
+      color: var(--text-secondary);
+      max-width: 62ch;
+      font-size: 0.98rem;
+    }
+
+    /* Calculator Widget */
+    .calc-shell {
+      display: grid;
+      grid-template-columns: minmax(290px, 370px) minmax(0, 1fr);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--bg-elevated);
+    }
+
+    .calc-controls {
+      padding: 1.5rem;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+    }
+
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .field-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .mini-action {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: rgba(255, 255, 255, 0.25);
+      text-underline-offset: 2px;
+    }
+
+    .mini-action:hover {
+      color: #FFFFFF;
+      text-decoration-color: var(--accent);
+    }
+
+    .field-select,
+    .field-input {
+      width: 100%;
+      background: var(--bg);
+      color: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 0.58rem 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      transition: border-color 0.15s ease;
+    }
+
+    .field-select {
+      font-family: var(--font-body);
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .field-select:hover,
+    .field-input:hover {
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+
+    .field-select:focus,
+    .field-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .dim-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .dim-x {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.2rem;
+    }
+
+    .chip-btn {
+      background: var(--bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.22rem 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      color: #FFFFFF;
+      border-color: var(--border-strong);
+      background: var(--bg-hover);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 4px;
+      padding: 0.46rem 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      color: #FFFFFF;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .calc-note {
+      padding: 0.78rem 0.9rem;
+      background: var(--bg);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .calc-note strong {
+      color: #FFFFFF;
+    }
+
+    .calc-error {
+      display: none;
+      padding: 0.6rem 0.75rem;
+      background: var(--accent-soft);
+      border: 1px solid rgba(230, 0, 35, 0.45);
+      border-radius: var(--radius);
+      font-size: 0.8rem;
+      color: #FFB3BE;
+    }
+
+    .calc-error.visible {
+      display: block;
+    }
+
+    /* Calculator Right Side */
+    .calc-output {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .stage-wrap {
+      padding: 1.5rem 1.5rem 1rem;
+      background: #0B0D11;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .stage-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .stage-topbar strong {
+      color: #FFFFFF;
+    }
+
+    .stage-svg-box {
+      width: 100%;
+      height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #previewSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .stage-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .swatch-canvas {
+      border: 1.5px solid #E2E6EE;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .swatch-source {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .swatch-safe {
+      background: rgba(230, 0, 35, 0.18);
+      border: 1.5px dashed var(--accent);
+    }
+
+    .swatch-gutter {
+      background: rgba(230, 0, 35, 0.28);
+      border: 1px solid rgba(230, 0, 35, 0.5);
+    }
+
+    /* Readout strip */
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border);
+    }
+
+    .readout-cell {
+      padding: 1.05rem 1.25rem;
+      border-right: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    .readout-cell:last-child {
+      border-right: none;
+    }
+
+    .readout-k {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .readout-v {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .readout-sub {
+      margin-top: 0.28rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Live code footer inside calculator */
+    .live-code-wrap {
+      background: var(--bg-panel);
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.55rem 0.9rem;
+      background: #171B23;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .code-head .filename {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    pre {
+      margin: 0;
+      padding: 1rem 1.1rem;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.58;
+      color: #E7ECF3;
+      tab-size: 2;
+    }
+
+    .code-block {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .code-block pre {
+      background: transparent;
+    }
+
+    .tk-kw { color: var(--tok-kw); }
+    .tk-fn { color: var(--tok-fn); }
+    .tk-ty { color: var(--tok-type); }
+    .tk-st { color: var(--tok-str); }
+    .tk-nu { color: var(--tok-num); }
+    .tk-cm { color: var(--tok-cmt); font-style: italic; }
+    .tk-pu { color: var(--tok-punct); }
+
+    /* Inline code */
+    :not(pre) > code {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      padding: 0.1rem 0.36rem;
+      font-size: 0.86em;
+      color: #FFFFFF;
+    }
+
+    /* Presets Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--bg-panel);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+
+    thead {
+      background: #171B23;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    th {
+      padding: 0.78rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.78rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover td {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .mono-cell {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    .group-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .load-btn {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 0.28rem 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .load-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    /* API Docs Layout */
+    .api-layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    .api-toc {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      border-left: 1px solid var(--border);
+      padding-left: 0.9rem;
+    }
+
+    .api-toc-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .api-toc a {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 0.32rem 0.45rem;
+      border-radius: 4px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .api-toc a:hover,
+    .api-toc a.active {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .api-toc a.active {
+      color: #FFFFFF;
+      box-shadow: inset 2px 0 0 var(--accent);
+      border-radius: 0 4px 4px 0;
+    }
+
+    .api-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3rem;
+      min-width: 0;
+    }
+
+    .api-entry {
+      padding-bottom: 3rem;
+      border-bottom: 1px solid var(--border);
+      scroll-margin-top: calc(var(--header-h) + 1.5rem);
+      min-width: 0;
+    }
+
+    .api-entry:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .api-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .api-name {
+      font-family: var(--font-mono);
+      font-size: clamp(1.1rem, 2vw, 1.38rem);
+      font-weight: 700;
+      color: #FFFFFF;
+      margin: 0;
+      word-break: break-word;
+    }
+
+    .api-env {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .api-sig {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 2px solid var(--border-strong);
+      padding: 0.5rem 0.85rem;
+      margin: 0 0 0.9rem;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .api-desc {
+      margin: 0 0 1rem;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      max-width: 70ch;
+    }
+
+    .swatch-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .swatch-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.22rem 0.5rem;
+      color: #FFFFFF;
+    }
+
+    .swatch-dot i {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      display: inline-block;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .api-subtable {
+      margin-top: 1.1rem;
+    }
+
+    .api-note {
+      margin-top: 0.9rem;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* Ecosystem / Links grid */
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .link-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 1.45rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .link-card:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .link-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .link-card-title {
+      font-family: var(--font-display);
+      font-size: 1.38rem;
+      font-weight: 800;
+      letter-spacing: 0.015em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      line-height: 1.1;
+    }
+
+    .link-arrow {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .link-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .link-url {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    /* Footer */
+    .site-footer {
+      padding: 2.5rem 0 3.25rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem 2rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem 1.4rem;
+    }
+
+    .footer-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: #FFFFFF;
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .calc-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .calc-controls {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .api-layout {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+      }
+
+      .api-toc {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+        border-left: none;
+        border-bottom: 1px solid var(--border);
+        padding: 0 0 1rem;
+        gap: 0.35rem;
+      }
+
+      .api-toc-label {
+        width: 100%;
+        margin-bottom: 0.25rem;
+      }
+
+      .api-toc a.active {
+        box-shadow: inset 0 -2px 0 var(--accent);
+        border-radius: 4px 4px 0 0;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .spec-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .spec-item {
+        padding: 1rem 0.75rem 1rem 0;
+      }
+
+      .spec-item:nth-child(2n) {
+        border-right: none;
+        padding-left: 1rem;
+        padding-right: 0;
+      }
+
+      .spec-item:nth-child(1),
+      .spec-item:nth-child(2) {
+        border-bottom: 1px solid var(--border);
+      }
+
+      .spec-item:nth-child(3) {
+        padding-left: 0;
+      }
+
+      .readout-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .readout-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .readout-cell:last-child {
+        border-bottom: none;
+      }
+
+      .links-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stage-svg-box {
+        height: 300px;
+      }
+
+      .header-cta {
+        display: none;
+      }
+    }
+
+    @media (max-width: 620px) {
+      :root {
+        --header-h: 88px;
+      }
+
+      .site-header {
+        height: auto;
+        padding: 0.65rem 0 0.55rem;
+      }
+
+      .header-inner {
+        flex-wrap: wrap;
+        gap: 0.45rem 0.75rem;
+      }
+
+      .site-nav {
+        width: 100%;
+        justify-content: space-between;
+        gap: 0.65rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        padding-top: 0.4rem;
+      }
+
+      .site-nav a {
+        font-size: 0.82rem;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .hero {
+        padding: 3rem 0 2.5rem;
+      }
+
+      .section {
+        padding: 3.25rem 0;
+      }
+
+      .install-bar {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .hero-actions .btn {
+        flex: 1 1 auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="kikpin-canvas-tools home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="6" fill="#E60023"/>
+          <path d="M9 13V9h4M23 13V9h-4M9 19v4h4M23 19v4h-4" stroke="#FFFFFF" stroke-width="2.6" fill="none" stroke-linecap="square"/>
+          <rect x="13" y="13" width="6" height="6" fill="#FFFFFF"/>
+        </svg>
+        <span>kikpin-canvas-tools</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#calculator">Calculator</a>
+        <a href="#presets">Presets</a>
+        <a href="#api">API</a>
+        <a href="#resources">Resources</a>
+      </nav>
+
+      <a class="header-cta" href="https://github.com/af1095153-gif/kikpin-canvas-tools" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <p class="hero-meta">
+          <span class="ver">v1.0.1</span>
+          <span class="sep">/</span>
+          <span>MIT License</span>
+          <span class="sep">/</span>
+          <span>Zero Dependencies</span>
+          <span class="sep">/</span>
+          <span>Node.js &ge;18 &amp; Browser</span>
+          <span class="sep">/</span>
+          <span>Dual ESM + CJS</span>
+        </p>
+
+        <h1 class="display-heading hero-title">
+          Pinterest &amp; Canvas Math, Zero Bloat<span class="accent-dot">.</span>
+        </h1>
+
+        <p class="hero-lead">
+          <code>kikpin-canvas-tools</code> packages verified Pinterest &amp; Open Graph presets, safe-zone insets, aspect-ratio fit math, character-limit counters, 4-bit dominant color extraction, and zero-upload HTML5 Canvas resizing. Built by <a href="https://kikpin.me">KikPin</a>—and if you just want ready-made browser utilities without writing code, jump straight to <a href="https://kikpin.me/tools">KikPin Free Browser Creator Tools</a>.
+        </p>
+
+        <div class="hero-actions">
+          <div class="install-bar">
+            <code class="install-cmd" id="installCmd"><span class="prompt">$</span>npm i kikpin-canvas-tools</code>
+            <button type="button" class="copy-btn" data-copy="npm i kikpin-canvas-tools" aria-label="Copy npm install command">Copy</button>
+          </div>
+          <a class="btn btn-primary" href="#calculator">Open Live Calculator</a>
+          <a class="btn btn-secondary" href="#api">API Reference</a>
+        </div>
+
+        <div class="spec-strip" role="list" aria-label="Package highlights">
+          <div class="spec-item" role="listitem">
+            <div class="spec-value">0</div>
+            <div class="spec-label">Runtime dependencies</div>
+          </div>
+          <div class="spec-item" role="listitem">
+            <div class="spec-value">7</div>
+            <div class="spec-label">Pinterest &amp; Open Graph presets</div>
+          </div>
+          <div class="spec-item" role="listitem">
+            <div class="spec-value">ESM + CJS</div>
+            <div class="spec-label">With full TypeScript <code>.d.ts</code></div>
+          </div>
+          <div class="spec-item" role="listitem">
+            <div class="spec-value">100%</div>
+            <div class="spec-label">Client-side, zero-upload canvas</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Calculator -->
+    <section class="section" id="calculator">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">Interactive Demo</p>
+            <h2 class="display-heading section-title">Pinterest &amp; Open Graph Aspect Ratio + Safe-Zone Calculator</h2>
+            <p class="section-desc">
+              Test every preset in <code>PINTEREST_PRESETS</code> and <code>SOCIAL_PRESETS</code>—or enter custom canvas and source image dimensions—to preview the safe-zone rectangle and exact <code>calculateFitDimensions()</code> math live in your browser.
+            </p>
+          </div>
+        </div>
+
+        <div class="calc-shell">
+          <div class="calc-controls">
+            <div class="field-group">
+              <div class="field-header">
+                <label class="field-label" for="presetSelect">Canvas Preset</label>
+                <button type="button" class="mini-action" id="resetCalcBtn">Reset</button>
+              </div>
+              <select class="field-select" id="presetSelect">
+                <optgroup label="PINTEREST_PRESETS">
+                  <option value="standardPin" selected>standardPin (1000×1500 · 2:3)</option>
+                  <option value="squarePin">squarePin (1000×1000 · 1:1)</option>
+                  <option value="ideaPin">ideaPin — Story (1080×1920 · 9:16)</option>
+                  <option value="longPin">longPin (1000×2100 · 10:21)</option>
+                  <option value="boardCover">boardCover (600×600 · 1:1)</option>
+                  <option value="profile">profile (165×165 · 1:1)</option>
+                </optgroup>
+                <optgroup label="SOCIAL_PRESETS">
+                  <option value="openGraph">openGraph (1200×630 · 40:21)</option>
+                </optgroup>
+                <optgroup label="Custom">
+                  <option value="custom">Custom Width × Height</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <div class="field-header">
+                <span class="field-label">Target Canvas (px)</span>
+              </div>
+              <div class="dim-row">
+                <input class="field-input" id="targetWidth" type="number" min="1" max="20000" step="1" value="1000" aria-label="Target canvas width in pixels">
+                <span class="dim-x" aria-hidden="true">×</span>
+                <input class="field-input" id="targetHeight" type="number" min="1" max="20000" step="1" value="1500" aria-label="Target canvas height in pixels">
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-header">
+                <span class="field-label">Source Image (px)</span>
+                <button type="button" class="mini-action" id="swapSourceBtn" title="Swap source width and height">Swap W/H ⇄</button>
+              </div>
+              <div class="dim-row">
+                <input class="field-input" id="sourceWidth" type="number" min="1" max="20000" step="1" value="2000" aria-label="Source image width in pixels">
+                <span class="dim-x" aria-hidden="true">×</span>
+                <input class="field-input" id="sourceHeight" type="number" min="1" max="20000" step="1" value="1000" aria-label="Source image height in pixels">
+              </div>
+              <div class="chip-row" aria-label="Quick source dimension presets">
+                <button type="button" class="chip-btn" data-src="2000x1000">2000×1000</button>
+                <button type="button" class="chip-btn" data-src="1600x900">16:9</button>
+                <button type="button" class="chip-btn" data-src="1200x1200">1:1</button>
+                <button type="button" class="chip-btn" data-src="1080x1920">9:16</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">Fit Mode</span>
+              <div class="segmented" role="group" aria-label="Fit mode">
+                <button type="button" class="seg-btn" id="modeContainBtn" data-mode="contain" aria-pressed="true">contain</button>
+                <button type="button" class="seg-btn" id="modeCoverBtn" data-mode="cover" aria-pressed="false">cover</button>
+              </div>
+            </div>
+
+            <label class="toggle-row" for="showSafeZone">
+              <input type="checkbox" id="showSafeZone" checked>
+              <span>Show safe-zone rectangle &amp; inset gutters</span>
+            </label>
+
+            <div class="calc-error" id="calcError" role="alert"></div>
+
+            <div class="calc-note" id="calcNote"></div>
+          </div>
+
+          <div class="calc-output">
+            <div class="stage-wrap">
+              <div class="stage-topbar">
+                <span>PREVIEW · <strong id="stagePresetLabel">standardPin</strong> (<span id="stageTargetLabel">1000 × 1500</span>)</span>
+                <span id="stageModeLabel">mode: contain · scale: 0.500</span>
+              </div>
+
+              <div class="stage-svg-box">
+                <svg id="previewSvg" viewBox="0 0 640 360" role="img" aria-label="Interactive aspect ratio and safe-zone diagram"></svg>
+              </div>
+
+              <div class="stage-legend">
+                <span class="legend-item"><i class="swatch swatch-canvas"></i>Target canvas</span>
+                <span class="legend-item"><i class="swatch swatch-source"></i>Fitted source</span>
+                <span class="legend-item"><i class="swatch swatch-safe"></i>Safe area</span>
+                <span class="legend-item"><i class="swatch swatch-gutter"></i>Overlay / crop margin</span>
+              </div>
+            </div>
+
+            <div class="readout-grid">
+              <div class="readout-cell">
+                <div class="readout-k">getAspectRatio()</div>
+                <div class="readout-v" id="outRatio">2:3</div>
+                <div class="readout-sub" id="outRatioSub">decimal: 0.6667 (2 × 3)</div>
+              </div>
+              <div class="readout-cell">
+                <div class="readout-k">calculateFitDimensions()</div>
+                <div class="readout-v" id="outFitSize">1000 × 500</div>
+                <div class="readout-sub" id="outFitSub">offset: (0, 500) · scale: 0.5</div>
+              </div>
+              <div class="readout-cell">
+                <div class="readout-k">Safe Zone</div>
+                <div class="readout-v" id="outSafeSize">880 × 1340</div>
+                <div class="readout-sub" id="outSafeSub">T:60 R:60 B:100 L:60 · (60, 60)</div>
+              </div>
+            </div>
+
+            <div class="live-code-wrap">
+              <div class="code-head">
+                <span class="filename">live-example.ts</span>
+                <button type="button" class="copy-btn" id="copyLiveBtn" aria-label="Copy generated TypeScript snippet">Copy</button>
+              </div>
+              <pre><code id="liveCode"></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Presets Table -->
+    <section class="section" id="presets">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">Verified Formats</p>
+            <h2 class="display-heading section-title">Preset Dimensions &amp; Safe Zones</h2>
+            <p class="section-desc">
+              Every constant exported from <code>PINTEREST_PRESETS</code> and <code>SOCIAL_PRESETS</code>, paired with derived safe-area sizes from <code>getPinterestSafeZone()</code>.
+            </p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Group</th>
+                <th>Key</th>
+                <th>Name</th>
+                <th>Dimensions</th>
+                <th>Aspect Ratio</th>
+                <th>Safe Area (px)</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="group-tag">PINTEREST_PRESETS</td>
+                <td class="mono-cell">standardPin</td>
+                <td>Standard Pin</td>
+                <td class="mono-cell">1000 × 1500</td>
+                <td class="mono-cell">2:3</td>
+                <td class="mono-cell">880 × 1340</td>
+                <td><button type="button" class="load-btn" data-load-preset="standardPin">Load</button></td>
+              </tr>
+              <tr>
+                <td class="group-tag">PINTEREST_PRESETS</td>
+                <td class="mono-cell">squarePin</td>
+                <td>Square Pin</td>
+                <td class="mono-cell">1000 × 1000</td>
+                <td class="mono-cell">1:1</td>
+                <td class="mono-cell">880 × 860</td>
+                <td><button type="button" class="load-btn" data-load-preset="squarePin">Load</button></td>
+              </tr>
+              <tr>
+                <td class="group-tag">PINTEREST_PRESETS</td>
+                <td class="mono-cell">ideaPin</td>
+                <td>Idea / Story Pin</td>
+                <td class="mono-cell">1080 × 1920</td>
+                <td class="mono-cell">9:16</td>
+                <td class="mono-cell">866 × 1230</td>
+                <td><button type="button" class="load-btn" data-load-preset="ideaPin">Load</button></td>
+              </tr>
+              <tr>
+                <td class="group-tag">PINTEREST_PRESETS</td>
+                <td class="mono-cell">longPin</td>
+                <td>Long Pin</td>
+                <td class="mono-cell">1000 × 2100</td>
+                <td class="mono-cell">10:21</td>
+                <td class="mono-cell">880 × 1900</td>
+                <td><button type="button" class="load-btn" data-load-preset="longPin">Load</button></td>
+              </tr>
+              <tr>
+                <td class="group-tag">PINTEREST_PRESETS</td>
+                <td class="mono-cell">boardCover</td>
+                <td>Board Cover</td>
+                <td class="mono-cell">600 × 600</td>
+                <td class="mono-cell">1:1</td>
+                <td class="mono-cell">504 × 504</td>
+                <td><button type="button" class="load-btn" data-load-preset="boardCover">Load</button></td>
+              </tr>
+              <tr>
+                <td class="group-tag">PINTEREST_PRESETS</td>
+                <td class="mono-cell">profile</td>
+                <td>Profile</td>
+                <td class="mono-cell">165 × 165</td>
+                <td class="mono-cell">1:1</td>
+                <td class="mono-cell">117 × 117</td>
+                <td><button type="button" class="load-btn" data-load-preset="profile">Load</button></td>
+              </tr>
+              <tr>
+                <td class="group-tag">SOCIAL_PRESETS</td>
+                <td class="mono-cell">openGraph</td>
+                <td>Open Graph</td>
+                <td class="mono-cell">1200 × 630</td>
+                <td class="mono-cell">40:21</td>
+                <td>Full-bleed (not in <code>getPinterestSafeZone</code>)</td>
+                <td><button type="button" class="load-btn" data-load-preset="openGraph">Load</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- API Reference -->
+    <section class="section" id="api">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">API Reference</p>
+            <h2 class="display-heading section-title">Complete Module Documentation</h2>
+            <p class="section-desc">
+              All exports are available from the package root in both ESM (<code>import</code>) and CommonJS (<code>require</code>) builds with zero external runtime dependencies.
+            </p>
+          </div>
+        </div>
+
+        <div class="api-layout">
+          <aside class="api-toc" aria-label="API reference navigation">
+            <div class="api-toc-label">Exports</div>
+            <a href="#api-pinterest-presets">PINTEREST_PRESETS</a>
+            <a href="#api-social-presets">SOCIAL_PRESETS</a>
+            <a href="#api-calculate-fit">calculateFitDimensions</a>
+            <a href="#api-aspect-ratio">getAspectRatio</a>
+            <a href="#api-safe-zone">getPinterestSafeZone</a>
+            <a href="#api-text-metrics">countTextMetrics</a>
+            <a href="#api-resize-canvas">resizeCanvasImage</a>
+            <a href="#api-dominant-colors">extractDominantColors</a>
+          </aside>
+
+          <div class="api-list">
+            <!-- 1. PINTEREST_PRESETS -->
+            <article class="api-entry" id="api-pinterest-presets">
+              <div class="api-head">
+                <h3 class="api-name">PINTEREST_PRESETS</h3>
+                <span class="api-env">Node.js &amp; Browser</span>
+              </div>
+              <div class="api-sig">const PINTEREST_PRESETS: Record&lt;PinterestPresetName, DimensionPreset&gt;</div>
+              <p class="api-desc">
+                Readonly map of verified Pinterest canvas formats. Each entry conforms to <code>DimensionPreset</code> with <code>id</code>, <code>name</code>, <code>width</code>, <code>height</code>, simplified <code>aspectRatio</code>, and <code>description</code>. Valid keys (<code>PinterestPresetName</code>): <code>standardPin</code>, <code>squarePin</code>, <code>ideaPin</code>, <code>longPin</code>, <code>boardCover</code>, and <code>profile</code>.
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span class="filename">pinterest-presets.ts</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-pinterest-presets">Copy</button>
+                </div>
+                <pre><code id="code-pinterest-presets"><span class="tk-kw">import</span> <span class="tk-pu">{</span> PINTEREST_PRESETS <span class="tk-pu">}</span> <span class="tk-kw">from</span> <span class="tk-st">'kikpin-canvas-tools'</span><span class="tk-pu">;</span>
+
+console<span class="tk-pu">.</span><span class="tk-fn">log</span><span class="tk-pu">(</span>PINTEREST_PRESETS<span class="tk-pu">.</span>standardPin<span class="tk-pu">);</span>
+<span class="tk-cm">// {</span>
+<span class="tk-cm">//   id: 'standardPin',</span>
+<span class="tk-cm">//   name: 'Standard Pin',</span>
+<span class="tk-cm">//   width: 1000,</span>
+<span class="tk-cm">//   height: 1500,</span>
+<span class="tk-cm">//   aspectRatio: '2:3',</span>
+<span class="tk-cm">//   description: 'Recommended vertical Pinterest pin format for optimal feed visibility.'</span>
+<span class="tk-cm">// }</span>
+
+<span class="tk-cm">// All keys: 'standardPin' | 'squarePin' | 'ideaPin' | 'longPin' | 'boardCover' | 'profile'</span>
+<span class="tk-kw">const</span> keys <span class="tk-pu">=</span> Object<span class="tk-pu">.</span><span class="tk-fn">keys</span><span class="tk-pu">(</span>PINTEREST_PRESETS<span class="tk-pu">);</span></code></pre>
+              </div>
+            </article>
+
+            <!-- 2. SOCIAL_PRESETS -->
+            <article class="api-entry" id="api-social-presets">
+              <div class="api-head">
+                <h3 class="api-name">SOCIAL_PRESETS</h3>
+                <span class="api-env">Node.js &amp; Browser</span>
+              </div>
+              <div class="api-sig">const SOCIAL_PRESETS: Record&lt;SocialPresetName, DimensionPreset&gt;</div>
+              <p class="api-desc">
+                Additional verified social sharing canvas dimensions using the same <code>DimensionPreset</code> contract. Currently exports <code>openGraph</code> (<code>1200 × 630</code>, ratio <code>40:21</code>) for Open Graph, Facebook, and LinkedIn link previews.
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span class="filename">social-presets.ts</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-social-presets">Copy</button>
+                </div>
+                <pre><code id="code-social-presets"><span class="tk-kw">import</span> <span class="tk-pu">{</span> SOCIAL_PRESETS <span class="tk-pu">}</span> <span class="tk-kw">from</span> <span class="tk-st">'kikpin-canvas-tools'</span><span class="tk-pu">;</span>
+
+console<span class="tk-pu">.</span><span class="tk-fn">log</span><span class="tk-pu">(</span>SOCIAL_PRESETS<span class="tk-pu">.</span>openGraph<span class="tk-pu">);</span>
+<span class="tk-cm">// {</span>
+<span class="tk-cm">//   id: 'openGraph',</span>
+<span class="tk-cm">//   name: 'Open Graph',</span>
+<span class="tk-cm">//   width: 1200,</span>
+<span class="tk-cm">//   height: 630,</span>
+<span class="tk-cm">//   aspectRatio: '40:21',</span>
+<span class="tk-cm">//   description: 'Standard link preview image for Open Graph, Facebook, and LinkedIn shares.'</span>
+<span class="tk-cm">// }</span>
+
+<span class="tk-kw">const</span> <span class="tk-pu">{</span> width<span class="tk-pu">,</span> height <span class="tk-pu">} =</span> SOCIAL_PRESETS<span class="tk-pu">.</span>openGraph<span class="tk-pu">;</span> <span class="tk-cm">// 1200, 630</span></code></pre>
+              </div>
+            </article>
+
+            <!-- 3. calculateFitDimensions -->
+            <article class="api-entry" id="api-calculate-fit">
+              <div class="api-head">
+                <h3 class="api-name">calculateFitDimensions</h3>
+                <span class="api-env">Node.js &amp; Browser</span>
+              </div>
+              <div class="api-sig">calculateFitDimensions(srcWidth, srcHeight, targetWidth, targetHeight, mode?: 'contain' | 'cover'): FitDimensions</div>
+              <p class="api-desc">
+                Computes rounded, centered draw dimensions and offsets for fitting a source rectangle into target bounds. Defaults to <code>'contain'</code> (letterbox without clipping); pass <code>'cover'</code> to fill and crop cleanly. Clamps rounding edge cases to prevent 1px gaps on <code>cover</code> or 1px overflow on <code>contain</code>. Throws a <code>RangeError</code> for non-positive, non-finite inputs or invalid modes.
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span class="filename">fit-dimensions.ts</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-calculate-fit">Copy</button>
+                </div>
+                <pre><code id="code-calculate-fit"><span class="tk-kw">import</span> <span class="tk-pu">{</span> PINTEREST_PRESETS<span class="tk-pu">,</span> calculateFitDimensions <span class="tk-pu">}</span> <span class="tk-kw">from</span> <span class="tk-st">'kikpin-canvas-tools'</span><span class="tk-pu">;</span>
+
+<span class="tk-kw">const</span> <span class="tk-pu">{</span> width<span class="tk-pu">,</span> height <span class="tk-pu">} =</span> PINTEREST_PRESETS<span class="tk-pu">.</span>standardPin<span class="tk-pu">;</span>
+
+<span class="tk-kw">const</span> contained <span class="tk-pu">=</span> <span class="tk-fn">calculateFitDimensions</span><span class="tk-pu">(</span><span class="tk-nu">2000</span><span class="tk-pu">,</span> <span class="tk-nu">1000</span><span class="tk-pu">,</span> width<span class="tk-pu">,</span> height<span class="tk-pu">,</span> <span class="tk-st">'contain'</span><span class="tk-pu">);</span>
+<span class="tk-cm">// { width: 1000, height: 500, offsetX: 0, offsetY: 500, scale: 0.5, mode: 'contain' }</span>
+
+<span class="tk-kw">const</span> covered <span class="tk-pu">=</span> <span class="tk-fn">calculateFitDimensions</span><span class="tk-pu">(</span><span class="tk-nu">2000</span><span class="tk-pu">,</span> <span class="tk-nu">1000</span><span class="tk-pu">,</span> width<span class="tk-pu">,</span> height<span class="tk-pu">,</span> <span class="tk-st">'cover'</span><span class="tk-pu">);</span>
+<span class="tk-cm">// { width: 3000, height: 1500, offsetX: -1000, offsetY: 0, scale: 1.5, mode: 'cover' }</span></code></pre>
+              </div>
+            </article>
+
+            <!-- 4. getAspectRatio -->
+            <article class="api-entry" id="api-aspect-ratio">
+              <div class="api-head">
+                <h3 class="api-name">getAspectRatio</h3>
+                <span class="api-env">Node.js &amp; Browser</span>
+              </div>
+              <div class="api-sig">getAspectRatio(width: number, height: number): AspectRatioResult</div>
+              <p class="api-desc">
+                Reduces any positive width and height (integer or fractional, up to 6 decimal places of precision) via GCD to return the simplified integer <code>width</code>, <code>height</code>, formatted <code>ratio</code> string (<code>"W:H"</code>), and exact floating-point <code>decimal</code> value (<code>width / height</code>).
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span class="filename">aspect-ratio.ts</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-aspect-ratio">Copy</button>
+                </div>
+                <pre><code id="code-aspect-ratio"><span class="tk-kw">import</span> <span class="tk-pu">{</span> getAspectRatio <span class="tk-pu">}</span> <span class="tk-kw">from</span> <span class="tk-st">'kikpin-canvas-tools'</span><span class="tk-pu">;</span>
+
+<span class="tk-fn">getAspectRatio</span><span class="tk-pu">(</span><span class="tk-nu">1080</span><span class="tk-pu">,</span> <span class="tk-nu">1920</span><span class="tk-pu">);</span>
+<span class="tk-cm">// { width: 9, height: 16, ratio: '9:16', decimal: 0.5625 }</span>
+
+<span class="tk-fn">getAspectRatio</span><span class="tk-pu">(</span><span class="tk-nu">1200</span><span class="tk-pu">,</span> <span class="tk-nu">630</span><span class="tk-pu">);</span>
+<span class="tk-cm">// { width: 40, height: 21, ratio: '40:21', decimal: 1.9047619047619047 }</span></code></pre>
+              </div>
+            </article>
+
+            <!-- 5. getPinterestSafeZone -->
+            <article class="api-entry" id="api-safe-zone">
+              <div class="api-head">
+                <h3 class="api-name">getPinterestSafeZone</h3>
+                <span class="api-env">Node.js &amp; Browser</span>
+              </div>
+              <div class="api-sig">getPinterestSafeZone(presetName: PinterestPresetName): SafeZone</div>
+              <p class="api-desc">
+                Returns recommended pixel insets (<code>top</code>, <code>right</code>, <code>bottom</code>, <code>left</code>) to keep focal art and text clear of Pinterest UI chrome or crop edges, along with the derived inner <code>safeArea</code> rectangle (<code>{ x, y, width, height }</code>) and guidance <code>notes</code>. Throws a <code>RangeError</code> if called with an unknown key (including <code>'openGraph'</code>, which belongs to <code>SOCIAL_PRESETS</code>).
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span class="filename">safe-zone.ts</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-safe-zone">Copy</button>
+                </div>
+                <pre><code id="code-safe-zone"><span class="tk-kw">import</span> <span class="tk-pu">{</span> getPinterestSafeZone <span class="tk-pu">}</span> <span class="tk-kw">from</span> <span class="tk-st">'kikpin-canvas-tools'</span><span class="tk-pu">;</span>
+
+<span class="tk-fn">getPinterestSafeZone</span><span class="tk-pu">(</span><span class="tk-st">'ideaPin'</span><span class="tk-pu">);</span>
+<span class="tk-cm">// {</span>
+<span class="tk-cm">//   preset: 'ideaPin',</span>
+<span class="tk-cm">//   width: 1080,</span>
+<span class="tk-cm">//   height: 1920,</span>
+<span class="tk-cm">//   top: 270,</span>
+<span class="tk-cm">//   right: 150,</span>
+<span class="tk-cm">//   bottom: 420,</span>
+<span class="tk-cm">//   left: 64,</span>
+<span class="tk-cm">//   safeArea: { x: 64, y: 270, width: 866, height: 1230 },</span>
+<span class="tk-cm">//   notes: 'Clears full-screen Idea/Story Pin mobile overlays: ...'</span>
+<span class="tk-cm">// }</span></code></pre>
+              </div>
+
+              <div class="table-wrap api-subtable">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Preset</th>
+                      <th>Top</th>
+                      <th>Right</th>
+                      <th>Bottom</th>
+                      <th>Left</th>
+                      <th>Derived safeArea</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="mono-cell">standardPin</td>
+                      <td class="mono-cell">60</td>
+                      <td class="mono-cell">60</td>
+                      <td class="mono-cell">100</td>
+                      <td class="mono-cell">60</td>
+                      <td class="mono-cell">x:60 y:60 880×1340</td>
+                    </tr>
+                    <tr>
+                      <td class="mono-cell">squarePin</td>
+                      <td class="mono-cell">60</td>
+                      <td class="mono-cell">60</td>
+                      <td class="mono-cell">80</td>
+                      <td class="mono-cell">60</td>
+                      <td class="mono-cell">x:60 y:60 880×860</td>
+                    </tr>
+                    <tr>
+                      <td class="mono-cell">ideaPin</td>
+                      <td class="mono-cell">270</td>
+                      <td class="mono-cell">150</td>
+                      <td class="mono-cell">420</td>
+                      <td class="mono-cell">64</td>
+                      <td class="mono-cell">x:64 y:270 866×1230</td>
+                    </tr>
+                    <tr>
+                      <td class="mono-cell">longPin</td>
+                      <td class="mono-cell">80</td>
+                      <td class="mono-cell">60</td>
+                      <td class="mono-cell">120</td>
+                      <td class="mono-cell">60</td>
+                      <td class="mono-cell">x:60 y:80 880×1900</td>
+                    </tr>
+                    <tr>
+                      <td class="mono-cell">boardCover</td>
+                      <td class="mono-cell">48</td>
+                      <td class="mono-cell">48</td>
+                      <td class="mono-cell">48</td>
+                      <td class="mono-cell">48</td>
+                      <td class="mono-cell">x:48 y:48 504×504</td>
+                    </tr>
+                    <tr>
+                      <td class="mono-cell">profile</td>
+                      <td class="mono-cell">24</td>
+                      <td class="mono-cell">24</td>
+                      <td class="mono-cell">24</td>
+                      <td class="mono-cell">24</td>
+                      <td class="mono-cell">x:24 y:24 117×117</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <!-- 6. countTextMetrics -->
+            <article class="api-entry" id="api-text-metrics">
+              <div class="api-head">
+                <h3 class="api-name">countTextMetrics</h3>
+                <span class="api-env">Node.js &amp; Browser</span>
+              </div>
+              <div class="api-sig">countTextMetrics(text: string): TextMetrics</div>
+              <p class="api-desc">
+                Counts Unicode code-point characters (via <code>Array.from(text).length</code>, handling emoji accurately), whitespace-delimited words, and remaining budgets against <code>PINTEREST_TITLE_LIMIT</code> (<code>100</code>) and <code>PINTEREST_DESCRIPTION_LIMIT</code> (<code>500</code>). Throws a <code>TypeError</code> when passed a non-string.
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span class="filename">text-metrics.ts</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-text-metrics">Copy</button>
+                </div>
+                <pre><code id="code-text-metrics"><span class="tk-kw">import</span> <span class="tk-pu">{</span>
+  PINTEREST_TITLE_LIMIT<span class="tk-pu">,</span>
+  PINTEREST_DESCRIPTION_LIMIT<span class="tk-pu">,</span>
+  countTextMetrics<span class="tk-pu">,</span>
+<span class="tk-pu">}</span> <span class="tk-kw">from</span> <span class="tk-st">'kikpin-canvas-tools'</span><span class="tk-pu">;</span>
+
+console<span class="tk-pu">.</span><span class="tk-fn">log</span><span class="tk-pu">(</span>PINTEREST_TITLE_LIMIT<span class="tk-pu">,</span> PINTEREST_DESCRIPTION_LIMIT<span class="tk-pu">);</span> <span class="tk-cm">// 100, 500</span>
+
+<span class="tk-fn">countTextMetrics</span><span class="tk-pu">(</span><span class="tk-st">'Minimalist Kitchen Organization Ideas'</span><span class="tk-pu">);</span>
+<span class="tk-cm">// {</span>
+<span class="tk-cm">//   characters: 37,</span>
+<span class="tk-cm">//   words: 4,</span>
+<span class="tk-cm">//   titleLimit: 100,</span>
+<span class="tk-cm">//   titleRemaining: 63,</span>
+<span class="tk-cm">//   titleExceeded: false,</span>
+<span class="tk-cm">//   descriptionLimit: 500,</span>
+<span class="tk-cm">//   descriptionRemaining: 463,</span>
+<span class="tk-cm">//   descriptionExceeded: false</span>
+<span class="tk-cm">// }</span></code></pre>
+              </div>
+            </article>
+
+            <!-- 7. resizeCanvasImage -->
+            <article class="api-entry" id="api-resize-canvas">
+              <div class="api-head">
+                <h3 class="api-name">resizeCanvasImage</h3>
+                <span class="api-env">Browser / OffscreenCanvas</span>
+              </div>
+              <div class="api-sig">resizeCanvasImage(source: CanvasImageSourceInput, options: ResizeCanvasOptions): Promise&lt;Blob&gt;</div>
+              <p class="api-desc">
+                Zero-upload, client-side image resizer powered by <code>HTMLCanvasElement</code> (with automatic <code>OffscreenCanvas</code> fallback for Web Workers). Supports <code>HTMLImageElement</code>, <code>HTMLCanvasElement</code>, <code>ImageBitmap</code>, and <code>OffscreenCanvas</code> sources with high-quality smoothing enabled. Throws an explicit error if run without Canvas support.
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span class="filename">resize-canvas.ts</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-resize-canvas">Copy</button>
+                </div>
+                <pre><code id="code-resize-canvas"><span class="tk-kw">import</span> <span class="tk-pu">{</span> PINTEREST_PRESETS<span class="tk-pu">,</span> resizeCanvasImage <span class="tk-pu">}</span> <span class="tk-kw">from</span> <span class="tk-st">'kikpin-canvas-tools'</span><span class="tk-pu">;</span>
+
+<span class="tk-kw">const</span> img <span class="tk-pu">=</span> document<span class="tk-pu">.</span><span class="tk-fn">querySelector</span><span class="tk-pu">(</span><span class="tk-st">'img'</span><span class="tk-pu">)!;</span>
+<span class="tk-kw">const</span> blob <span class="tk-pu">=</span> <span class="tk-kw">await</span> <span class="tk-fn">resizeCanvasImage</span><span class="tk-pu">(</span>img<span class="tk-pu">,</span> <span class="tk-pu">{</span>
+  width<span class="tk-pu">:</span> PINTEREST_PRESETS<span class="tk-pu">.</span>standardPin<span class="tk-pu">.</span>width<span class="tk-pu">,</span>
+  height<span class="tk-pu">:</span> PINTEREST_PRESETS<span class="tk-pu">.</span>standardPin<span class="tk-pu">.</span>height<span class="tk-pu">,</span>
+  mode<span class="tk-pu">:</span> <span class="tk-st">'cover'</span><span class="tk-pu">,</span>
+  format<span class="tk-pu">:</span> <span class="tk-st">'image/webp'</span><span class="tk-pu">,</span>
+  quality<span class="tk-pu">:</span> <span class="tk-nu">0.88</span><span class="tk-pu">,</span>
+<span class="tk-pu">});</span></code></pre>
+              </div>
+              <div class="table-wrap api-subtable">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Option</th>
+                      <th>Type</th>
+                      <th>Default</th>
+                      <th>Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="mono-cell">width / height</td>
+                      <td class="mono-cell">number</td>
+                      <td>required</td>
+                      <td>Target output dimensions in pixels (positive finite).</td>
+                    </tr>
+                    <tr>
+                      <td class="mono-cell">mode</td>
+                      <td class="mono-cell">'contain' | 'cover'</td>
+                      <td class="mono-cell">'contain'</td>
+                      <td>Delegates fit math to <code>calculateFitDimensions()</code>.</td>
+                    </tr>
+                    <tr>
+                      <td class="mono-cell">format</td>
+                      <td class="mono-cell">'image/jpeg' | 'image/png' | 'image/webp'</td>
+                      <td class="mono-cell">'image/png'</td>
+                      <td>Output MIME type passed to <code>toBlob</code> / <code>convertToBlob</code>.</td>
+                    </tr>
+                    <tr>
+                      <td class="mono-cell">quality</td>
+                      <td class="mono-cell">number (0..1)</td>
+                      <td class="mono-cell">0.92</td>
+                      <td>Encoder quality used for JPEG and WebP outputs.</td>
+                    </tr>
+                    <tr>
+                      <td class="mono-cell">backgroundColor</td>
+                      <td class="mono-cell">string</td>
+                      <td class="mono-cell">'#ffffff' / none</td>
+                      <td>Defaults to <code>#ffffff</code> for <code>image/jpeg</code> and transparent otherwise.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <!-- 8. extractDominantColors -->
+            <article class="api-entry" id="api-dominant-colors">
+              <div class="api-head">
+                <h3 class="api-name">extractDominantColors</h3>
+                <span class="api-env">Node.js &amp; Browser</span>
+              </div>
+              <div class="api-sig">extractDominantColors(imageData: ImageDataLike | Uint8ClampedArray, count?: number): string[]</div>
+              <p class="api-desc">
+                Extracts the top dominant colors using 4-bit per-channel RGB bucket quantization (up to 4,096 buckets) with weighted centroid averaging, returning uppercase <code>#RRGGBB</code> hex strings. Transparent pixels (<code>alpha &lt; 128</code>) are skipped, large images stride-sample up to 100,000 pixels, and a two-pass selector prioritizes visually distinct hues before filling remaining slots. Defaults to <code>count = 5</code>.
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span class="filename">dominant-colors.ts</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-dominant-colors">Copy</button>
+                </div>
+                <pre><code id="code-dominant-colors"><span class="tk-kw">import</span> <span class="tk-pu">{</span> extractDominantColors <span class="tk-pu">}</span> <span class="tk-kw">from</span> <span class="tk-st">'kikpin-canvas-tools'</span><span class="tk-pu">;</span>
+
+<span class="tk-cm">// Browser: pass ImageData directly from a 2D canvas context</span>
+<span class="tk-cm">// const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);</span>
+<span class="tk-cm">// const palette = extractDominantColors(imageData, 5);</span>
+
+<span class="tk-cm">// Node.js: pass a raw RGBA Uint8ClampedArray (or { data: Uint8ClampedArray })</span>
+<span class="tk-kw">const</span> pixels <span class="tk-pu">=</span> <span class="tk-kw">new</span> <span class="tk-ty">Uint8ClampedArray</span><span class="tk-pu">([</span>
+  <span class="tk-nu">230</span><span class="tk-pu">,</span> <span class="tk-nu">0</span><span class="tk-pu">,</span> <span class="tk-nu">35</span><span class="tk-pu">,</span> <span class="tk-nu">255</span><span class="tk-pu">,</span>
+  <span class="tk-nu">230</span><span class="tk-pu">,</span> <span class="tk-nu">0</span><span class="tk-pu">,</span> <span class="tk-nu">35</span><span class="tk-pu">,</span> <span class="tk-nu">255</span><span class="tk-pu">,</span>
+  <span class="tk-nu">17</span><span class="tk-pu">,</span> <span class="tk-nu">24</span><span class="tk-pu">,</span> <span class="tk-nu">39</span><span class="tk-pu">,</span> <span class="tk-nu">255</span><span class="tk-pu">,</span>
+<span class="tk-pu">]);</span>
+<span class="tk-kw">const</span> palette <span class="tk-pu">=</span> <span class="tk-fn">extractDominantColors</span><span class="tk-pu">(</span>pixels<span class="tk-pu">,</span> <span class="tk-nu">2</span><span class="tk-pu">);</span>
+<span class="tk-cm">// ['#E60023', '#111827']</span></code></pre>
+              </div>
+              <div class="swatch-inline" aria-label="Example output palette swatches">
+                <span>Output preview:</span>
+                <span class="swatch-dot"><i style="background:#E60023"></i>#E60023</span>
+                <span class="swatch-dot"><i style="background:#111827"></i>#111827</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ecosystem & Links -->
+    <section class="section" id="resources" style="border-bottom: none; padding-bottom: 2.5rem;">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">Ecosystem &amp; Links</p>
+            <h2 class="display-heading section-title">Tools, Package &amp; Source</h2>
+            <p class="section-desc">
+              Use the interactive web apps built on these utilities, inspect the source code, or install the package directly from npm.
+            </p>
+          </div>
+        </div>
+
+        <div class="links-grid">
+          <a class="link-card" href="https://kikpin.me/tools" target="_blank" rel="noopener">
+            <div class="link-card-top">
+              <span class="link-card-title">KikPin Free Browser Creator Tools</span>
+              <span class="link-arrow" aria-hidden="true">↗</span>
+            </div>
+            <p>Ready-to-use, zero-upload browser tools for Pinterest resizing, safe-zone previews, and palette extraction powered by these utilities.</p>
+            <span class="link-url">https://kikpin.me/tools</span>
+          </a>
+
+          <a class="link-card" href="https://kikpin.me" target="_blank" rel="noopener">
+            <div class="link-card-top">
+              <span class="link-card-title">KikPin</span>
+              <span class="link-arrow" aria-hidden="true">↗</span>
+            </div>
+            <p>Creator platform and home of the open-source <code>kikpin-canvas-tools</code> package.</p>
+            <span class="link-url">https://kikpin.me</span>
+          </a>
+
+          <a class="link-card" href="https://www.npmjs.com/package/kikpin-canvas-tools" target="_blank" rel="noopener">
+            <div class="link-card-top">
+              <span class="link-card-title">kikpin-canvas-tools on npm</span>
+              <span class="link-arrow" aria-hidden="true">↗</span>
+            </div>
+            <p>Install version 1.0.1 with dual ESM + CJS exports, provenance attestation, and bundled TypeScript types.</p>
+            <span class="link-url">https://www.npmjs.com/package/kikpin-canvas-tools</span>
+          </a>
+
+          <a class="link-card" href="https://github.com/af1095153-gif/kikpin-canvas-tools" target="_blank" rel="noopener">
+            <div class="link-card-top">
+              <span class="link-card-title">GitHub Repository</span>
+              <span class="link-arrow" aria-hidden="true">↗</span>
+            </div>
+            <p>Browse TypeScript sources, tests, release workflows, or open an issue on GitHub.</p>
+            <span class="link-url">https://github.com/af1095153-gif/kikpin-canvas-tools</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>MIT &copy; 2027 <a href="https://kikpin.me">KikPin</a> · Static zero-dependency docs</div>
+      <div class="footer-links">
+        <a href="https://kikpin.me/tools">KikPin Free Browser Creator Tools</a>
+        <a href="https://kikpin.me">KikPin</a>
+        <a href="https://www.npmjs.com/package/kikpin-canvas-tools">npm</a>
+        <a href="https://github.com/af1095153-gif/kikpin-canvas-tools">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // Exact presets and safe-zone insets mirrored from src/presets.ts & src/dimensions.ts
+      const PINTEREST_PRESETS = {
+        standardPin: {
+          id: 'standardPin',
+          name: 'Standard Pin',
+          width: 1000,
+          height: 1500,
+          aspectRatio: '2:3',
+          description: 'Recommended vertical Pinterest pin format for optimal feed visibility.',
+          safeZone: {
+            top: 60, right: 60, bottom: 100, left: 60,
+            notes: 'Balanced feed margins with extra bottom room for save/lens overlays on hover and mobile.',
+          },
+        },
+        squarePin: {
+          id: 'squarePin',
+          name: 'Square Pin',
+          width: 1000,
+          height: 1000,
+          aspectRatio: '1:1',
+          description: 'Balanced square format suitable for product shots and carousel pins.',
+          safeZone: {
+            top: 60, right: 60, bottom: 80, left: 60,
+            notes: 'Even side margins with extra bottom breathing room for feed controls.',
+          },
+        },
+        ideaPin: {
+          id: 'ideaPin',
+          name: 'Idea / Story Pin',
+          width: 1080,
+          height: 1920,
+          aspectRatio: '9:16',
+          description: 'Full-screen vertical format for multi-page Idea Pins and story video pins.',
+          safeZone: {
+            top: 270, right: 150, bottom: 420, left: 64,
+            notes: 'Clears full-screen Idea/Story Pin mobile overlays: top header/progress bar, right action rail, and bottom caption/CTA bar.',
+          },
+        },
+        longPin: {
+          id: 'longPin',
+          name: 'Long Pin',
+          width: 1000,
+          height: 2100,
+          aspectRatio: '10:21',
+          description: 'Tall infographic format at Pinterest’s maximum recommended height ratio.',
+          safeZone: {
+            top: 80, right: 60, bottom: 120, left: 60,
+            notes: 'Generous vertical padding to avoid clipping tall infographics in feed previews.',
+          },
+        },
+        boardCover: {
+          id: 'boardCover',
+          name: 'Board Cover',
+          width: 600,
+          height: 600,
+          aspectRatio: '1:1',
+          description: 'Square board thumbnail displayed on Pinterest profiles.',
+          safeZone: {
+            top: 48, right: 48, bottom: 48, left: 48,
+            notes: 'Keeps focal artwork clear of rounded thumbnail corners and tight board grid crops.',
+          },
+        },
+        profile: {
+          id: 'profile',
+          name: 'Profile',
+          width: 165,
+          height: 165,
+          aspectRatio: '1:1',
+          description: 'Square source avatar displayed with a circular crop on profiles.',
+          safeZone: {
+            top: 24, right: 24, bottom: 24, left: 24,
+            notes: 'Approximates the largest square inscribed inside the circular profile crop.',
+          },
+        },
+      };
+
+      const SOCIAL_PRESETS = {
+        openGraph: {
+          id: 'openGraph',
+          name: 'Open Graph',
+          width: 1200,
+          height: 630,
+          aspectRatio: '40:21',
+          description: 'Standard link preview image for Open Graph, Facebook, and LinkedIn shares.',
+          safeZone: null,
+        },
+      };
+
+      const ALL_PRESETS = { ...PINTEREST_PRESETS, ...SOCIAL_PRESETS };
+
+      // Exact math helpers matching src/dimensions.ts
+      function gcd(a, b) {
+        let x = Math.abs(a);
+        let y = Math.abs(b);
+        while (y !== 0) {
+          const temp = y;
+          y = x % y;
+          x = temp;
+        }
+        return x;
+      }
+
+      function decimalPlaces(value) {
+        const str = String(value);
+        if (str.includes('e-')) {
+          const parts = str.split('e-');
+          const fracLen = (parts[0].split('.')[1] || '').length;
+          return fracLen + Number(parts[1]);
+        }
+        const dotIndex = str.indexOf('.');
+        return dotIndex === -1 ? 0 : str.length - dotIndex - 1;
+      }
+
+      function getAspectRatio(width, height) {
+        let scaledWidth;
+        let scaledHeight;
+        if (Number.isInteger(width) && Number.isInteger(height)) {
+          scaledWidth = width;
+          scaledHeight = height;
+        } else {
+          const precision = Math.min(6, Math.max(decimalPlaces(width), decimalPlaces(height)));
+          const factor = Math.pow(10, precision);
+          scaledWidth = Math.max(1, Math.round(width * factor));
+          scaledHeight = Math.max(1, Math.round(height * factor));
+        }
+        const divisor = gcd(scaledWidth, scaledHeight);
+        const simplifiedWidth = scaledWidth / divisor;
+        const simplifiedHeight = scaledHeight / divisor;
+        return {
+          width: simplifiedWidth,
+          height: simplifiedHeight,
+          ratio: simplifiedWidth + ':' + simplifiedHeight,
+          decimal: width / height,
+        };
+      }
+
+      function calculateFitDimensions(srcWidth, srcHeight, targetWidth, targetHeight, mode) {
+        const scaleX = targetWidth / srcWidth;
+        const scaleY = targetHeight / srcHeight;
+        const scale = mode === 'cover' ? Math.max(scaleX, scaleY) : Math.min(scaleX, scaleY);
+
+        let width = Math.max(1, Math.round(srcWidth * scale));
+        let height = Math.max(1, Math.round(srcHeight * scale));
+
+        if (mode === 'cover') {
+          if (width < targetWidth) width = Math.ceil(targetWidth);
+          if (height < targetHeight) height = Math.ceil(targetHeight);
+        } else {
+          if (width > targetWidth) width = Math.floor(targetWidth);
+          if (height > targetHeight) height = Math.floor(targetHeight);
+        }
+
+        const offsetX = Math.round((targetWidth - width) / 2);
+        const offsetY = Math.round((targetHeight - height) / 2);
+
+        return { width, height, offsetX, offsetY, scale, mode };
+      }
+
+      function getSafeZoneForState(presetKey, targetW, targetH) {
+        if (Object.prototype.hasOwnProperty.call(PINTEREST_PRESETS, presetKey)) {
+          const p = PINTEREST_PRESETS[presetKey];
+          const sz = p.safeZone;
+          return {
+            kind: 'library',
+            preset: presetKey,
+            top: sz.top,
+            right: sz.right,
+            bottom: sz.bottom,
+            left: sz.left,
+            safeArea: {
+              x: sz.left,
+              y: sz.top,
+              width: p.width - sz.left - sz.right,
+              height: p.height - sz.top - sz.bottom,
+            },
+            notes: sz.notes,
+          };
+        }
+
+        if (presetKey === 'openGraph') {
+          const padX = Math.round(targetW * 0.05);
+          const padY = Math.round(targetH * 0.05);
+          return {
+            kind: 'advisory',
+            preset: 'openGraph',
+            top: padY,
+            right: padX,
+            bottom: padY,
+            left: padX,
+            safeArea: {
+              x: padX,
+              y: padY,
+              width: Math.max(1, targetW - padX * 2),
+              height: Math.max(1, targetH - padY * 2),
+            },
+            notes: 'openGraph belongs to SOCIAL_PRESETS, not PINTEREST_PRESETS. getPinterestSafeZone("openGraph") throws a RangeError; dashed outline shows an advisory 5% outer margin guide.',
+          };
+        }
+
+        // Custom target canvas proportional guide
+        const left = Math.round(targetW * 0.06);
+        const right = Math.round(targetW * 0.06);
+        const top = Math.round(targetH * 0.06);
+        const bottom = Math.round(targetH * 0.08);
+        return {
+          kind: 'custom',
+          preset: 'custom',
+          top,
+          right,
+          bottom,
+          left,
+          safeArea: {
+            x: left,
+            y: top,
+            width: Math.max(1, targetW - left - right),
+            height: Math.max(1, targetH - top - bottom),
+          },
+          notes: 'Custom canvas dimensions. Aspect ratio and fit math are exact library outputs; dashed outline shows a proportional 6% side/top, 8% bottom preview guide.',
+        };
+      }
+
+      // Copy utility with non-secure context fallback
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+
+      function flashCopied(btn) {
+        const prev = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = prev;
+        btn.textContent = 'Copied';
+        btn.classList.add('copied');
+        clearTimeout(btn._copyTimer);
+        btn._copyTimer = setTimeout(() => {
+          btn.textContent = prev;
+          btn.classList.remove('copied');
+        }, 1600);
+      }
+
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          let text = '';
+          if (btn.id === 'copyLiveBtn') {
+            text = liveCodeEl.textContent || '';
+          } else if (btn.dataset.copy) {
+            text = btn.dataset.copy;
+          } else if (btn.dataset.copyTarget) {
+            const target = document.getElementById(btn.dataset.copyTarget);
+            text = target ? target.textContent : '';
+          }
+          if (!text) return;
+          try {
+            await copyText(text);
+            flashCopied(btn);
+          } catch (_) {
+            btn.textContent = 'Failed';
+            setTimeout(() => { btn.textContent = btn.dataset.origLabel || 'Copy'; }, 1500);
+          }
+        });
+      });
+
+      // Calculator DOM references
+      const presetSelect = document.getElementById('presetSelect');
+      const targetWidthInput = document.getElementById('targetWidth');
+      const targetHeightInput = document.getElementById('targetHeight');
+      const sourceWidthInput = document.getElementById('sourceWidth');
+      const sourceHeightInput = document.getElementById('sourceHeight');
+      const modeContainBtn = document.getElementById('modeContainBtn');
+      const modeCoverBtn = document.getElementById('modeCoverBtn');
+      const showSafeZoneChk = document.getElementById('showSafeZone');
+      const swapSourceBtn = document.getElementById('swapSourceBtn');
+      const resetCalcBtn = document.getElementById('resetCalcBtn');
+      const calcErrorEl = document.getElementById('calcError');
+      const calcNoteEl = document.getElementById('calcNote');
+      const stagePresetLabel = document.getElementById('stagePresetLabel');
+      const stageTargetLabel = document.getElementById('stageTargetLabel');
+      const stageModeLabel = document.getElementById('stageModeLabel');
+      const previewSvg = document.getElementById('previewSvg');
+      const outRatio = document.getElementById('outRatio');
+      const outRatioSub = document.getElementById('outRatioSub');
+      const outFitSize = document.getElementById('outFitSize');
+      const outFitSub = document.getElementById('outFitSub');
+      const outSafeSize = document.getElementById('outSafeSize');
+      const outSafeSub = document.getElementById('outSafeSub');
+      const liveCodeEl = document.getElementById('liveCode');
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      let currentMode = 'contain';
+
+      function el(tag, attrs, text) {
+        const node = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          for (const key of Object.keys(attrs)) {
+            node.setAttribute(key, String(attrs[key]));
+          }
+        }
+        if (text !== undefined) {
+          node.textContent = text;
+        }
+        return node;
+      }
+
+      function formatScale(val) {
+        const rounded = Math.round(val * 10000) / 10000;
+        return String(rounded);
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function buildLiveSnippet(presetKey, tw, th, sw, sh, mode, safeZone) {
+        const isPinterest = Object.prototype.hasOwnProperty.call(PINTEREST_PRESETS, presetKey);
+        const isSocial = presetKey === 'openGraph';
+        const imports = ['calculateFitDimensions', 'getAspectRatio'];
+        if (isPinterest) {
+          imports.unshift('PINTEREST_PRESETS', 'getPinterestSafeZone');
+        } else if (isSocial) {
+          imports.unshift('SOCIAL_PRESETS');
+        }
+
+        const lines = [];
+        lines.push(
+          `<span class="tk-kw">import</span> <span class="tk-pu">{</span> ${imports.join('<span class="tk-pu">,</span> ')} <span class="tk-pu">}</span> <span class="tk-kw">from</span> <span class="tk-st">'kikpin-canvas-tools'</span><span class="tk-pu">;</span>`
+        );
+        lines.push('');
+
+        if (isPinterest) {
+          lines.push(`<span class="tk-kw">const</span> <span class="tk-pu">{</span> width<span class="tk-pu">,</span> height <span class="tk-pu">} =</span> PINTEREST_PRESETS<span class="tk-pu">.</span>${presetKey}<span class="tk-pu">;</span> <span class="tk-cm">// ${tw} × ${th}</span>`);
+        } else if (isSocial) {
+          lines.push(`<span class="tk-kw">const</span> <span class="tk-pu">{</span> width<span class="tk-pu">,</span> height <span class="tk-pu">} =</span> SOCIAL_PRESETS<span class="tk-pu">.</span>openGraph<span class="tk-pu">;</span> <span class="tk-cm">// ${tw} × ${th}</span>`);
+        } else {
+          lines.push(`<span class="tk-kw">const</span> width <span class="tk-pu">=</span> <span class="tk-nu">${tw}</span><span class="tk-pu">,</span> height <span class="tk-pu">=</span> <span class="tk-nu">${th}</span><span class="tk-pu">;</span>`);
+        }
+
+        const ratio = getAspectRatio(tw, th);
+        const fit = calculateFitDimensions(sw, sh, tw, th, mode);
+        lines.push(`<span class="tk-kw">const</span> ratio <span class="tk-pu">=</span> <span class="tk-fn">getAspectRatio</span><span class="tk-pu">(</span>width<span class="tk-pu">,</span> height<span class="tk-pu">);</span> <span class="tk-cm">// '${escapeHtml(ratio.ratio)}' (${ratio.decimal.toFixed(4)})</span>`);
+        lines.push(`<span class="tk-kw">const</span> fit <span class="tk-pu">=</span> <span class="tk-fn">calculateFitDimensions</span><span class="tk-pu">(</span><span class="tk-nu">${sw}</span><span class="tk-pu">,</span> <span class="tk-nu">${sh}</span><span class="tk-pu">,</span> width<span class="tk-pu">,</span> height<span class="tk-pu">,</span> <span class="tk-st">'${mode}'</span><span class="tk-pu">);</span>`);
+        lines.push(`<span class="tk-cm">// { width: ${fit.width}, height: ${fit.height}, offsetX: ${fit.offsetX}, offsetY: ${fit.offsetY}, scale: ${formatScale(fit.scale)}, mode: '${fit.mode}' }</span>`);
+
+        if (isPinterest) {
+          const sa = safeZone.safeArea;
+          lines.push(`<span class="tk-kw">const</span> safe <span class="tk-pu">=</span> <span class="tk-fn">getPinterestSafeZone</span><span class="tk-pu">(</span><span class="tk-st">'${presetKey}'</span><span class="tk-pu">);</span>`);
+          lines.push(`<span class="tk-cm">// safeArea: { x: ${sa.x}, y: ${sa.y}, width: ${sa.width}, height: ${sa.height} }</span>`);
+        } else if (isSocial) {
+          lines.push(`<span class="tk-cm">// Note: getPinterestSafeZone() only accepts PINTEREST_PRESETS keys.</span>`);
+        }
+
+        return lines.join('\n');
+      }
+
+      function renderPreview(presetKey, tw, th, fit, safeZone, showSafe) {
+        while (previewSvg.firstChild) previewSvg.removeChild(previewSvg.firstChild);
+
+        const viewW = 640;
+        const viewH = 360;
+        const padX = 56;
+        const padY = 34;
+        const availW = viewW - padX * 2;
+        const availH = viewH - padY * 2;
+
+        // Compute display bounds including overflow when in cover mode so users see the crop
+        const minX = Math.min(0, fit.offsetX);
+        const minY = Math.min(0, fit.offsetY);
+        const maxX = Math.max(tw, fit.offsetX + fit.width);
+        const maxY = Math.max(th, fit.offsetY + fit.height);
+
+        const spanW = maxX - minX;
+        const spanH = maxY - minY;
+        const k = Math.min(availW / spanW, availH / spanH);
+
+        const drawOriginX = (viewW - spanW * k) / 2 - minX * k;
+        const drawOriginY = (viewH - spanH * k) / 2 - minY * k;
+
+        const cX = drawOriginX;
+        const cY = drawOriginY;
+        const cW = tw * k;
+        const cH = th * k;
+
+        const sX = drawOriginX + fit.offsetX * k;
+        const sY = drawOriginY + fit.offsetY * k;
+        const sW = fit.width * k;
+        const sH = fit.height * k;
+
+        const defs = el('defs');
+        const clipCanvas = el('clipPath', { id: 'canvasClip' });
+        clipCanvas.appendChild(el('rect', { x: cX, y: cY, width: cW, height: cH }));
+        defs.appendChild(clipCanvas);
+
+        const hatch = el('pattern', {
+          id: 'cropHatch', width: 8, height: 8,
+          patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)',
+        });
+        hatch.appendChild(el('line', {
+          x1: 0, y1: 0, x2: 0, y2: 8,
+          stroke: 'rgba(255,255,255,0.16)', 'stroke-width': 1.5,
+        }));
+        defs.appendChild(hatch);
+        previewSvg.appendChild(defs);
+
+        // Overflow source rectangle (only visible area outside target canvas in cover mode)
+        if (fit.mode === 'cover') {
+          previewSvg.appendChild(el('rect', {
+            x: sX, y: sY, width: sW, height: sH,
+            fill: 'rgba(255,255,255,0.04)',
+            stroke: 'rgba(255,255,255,0.28)',
+            'stroke-width': 1,
+            'stroke-dasharray': '4 3',
+          }));
+          previewSvg.appendChild(el('rect', {
+            x: sX, y: sY, width: sW, height: sH,
+            fill: 'url(#cropHatch)',
+          }));
+        }
+
+        // Target canvas background
+        previewSvg.appendChild(el('rect', {
+          x: cX, y: cY, width: cW, height: cH,
+          fill: '#171B24',
+        }));
+
+        // Fitted source inside canvas
+        const clippedGroup = el('g', { 'clip-path': 'url(#canvasClip)' });
+        clippedGroup.appendChild(el('rect', {
+          x: sX, y: sY, width: sW, height: sH,
+          fill: 'rgba(244,246,249,0.13)',
+          stroke: 'rgba(244,246,249,0.42)',
+          'stroke-width': 1,
+        }));
+
+        // Subtle center crosshair inside fitted source
+        const midX = sX + sW / 2;
+        const midY = sY + sH / 2;
+        clippedGroup.appendChild(el('line', {
+          x1: midX - 8, y1: midY, x2: midX + 8, y2: midY,
+          stroke: 'rgba(255,255,255,0.28)', 'stroke-width': 1,
+        }));
+        clippedGroup.appendChild(el('line', {
+          x1: midX, y1: midY - 8, x2: midX, y2: midY + 8,
+          stroke: 'rgba(255,255,255,0.28)', 'stroke-width': 1,
+        }));
+
+        // Circular avatar preview mask for profile preset
+        if (presetKey === 'profile') {
+          clippedGroup.appendChild(el('circle', {
+            cx: cX + cW / 2, cy: cY + cH / 2, r: Math.min(cW, cH) / 2,
+            fill: 'none',
+            stroke: 'rgba(255,255,255,0.48)',
+            'stroke-width': 1.2,
+            'stroke-dasharray': '3 3',
+          }));
+        }
+
+        // Safe zone overlay gutters & dashed rectangle
+        if (showSafe && safeZone) {
+          const sa = safeZone.safeArea;
+          const szX = cX + sa.x * k;
+          const szY = cY + sa.y * k;
+          const szW = sa.width * k;
+          const szH = sa.height * k;
+
+          const gutterFill = safeZone.kind === 'library'
+            ? 'rgba(230, 0, 35, 0.22)'
+            : 'rgba(230, 0, 35, 0.13)';
+
+          // 4 inset gutter strips
+          clippedGroup.appendChild(el('rect', { x: cX, y: cY, width: cW, height: Math.max(0, szY - cY), fill: gutterFill }));
+          clippedGroup.appendChild(el('rect', { x: cX, y: szY + szH, width: cW, height: Math.max(0, (cY + cH) - (szY + szH)), fill: gutterFill }));
+          clippedGroup.appendChild(el('rect', { x: cX, y: szY, width: Math.max(0, szX - cX), height: szH, fill: gutterFill }));
+          clippedGroup.appendChild(el('rect', { x: szX + szW, y: szY, width: Math.max(0, (cX + cW) - (szX + szW)), height: szH, fill: gutterFill }));
+
+          clippedGroup.appendChild(el('rect', {
+            x: szX, y: szY, width: szW, height: szH,
+            fill: 'none',
+            stroke: '#E60023',
+            'stroke-width': 2,
+            'stroke-dasharray': safeZone.kind === 'library' ? '6 4' : '4 5',
+          }));
+
+          // Safe area interior label
+          if (szW >= 82 && szH >= 38) {
+            const labelTop = safeZone.kind === 'library'
+              ? 'SAFE AREA'
+              : (safeZone.kind === 'advisory' ? 'ADVISORY MARGIN' : 'PREVIEW GUIDE');
+            clippedGroup.appendChild(el('text', {
+              x: szX + szW / 2, y: szY + szH / 2 - 7,
+              fill: '#FFFFFF',
+              'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+              'font-size': 12,
+              'font-weight': 700,
+              'text-anchor': 'middle',
+              'letter-spacing': '0.08em',
+            }, labelTop));
+            clippedGroup.appendChild(el('text', {
+              x: szX + szW / 2, y: szY + szH / 2 + 11,
+              fill: '#FFB3BE',
+              'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+              'font-size': 12,
+              'text-anchor': 'middle',
+            }, sa.width + ' × ' + sa.height));
+          }
+        }
+
+        previewSvg.appendChild(clippedGroup);
+
+        // Crisp target canvas frame border on top
+        previewSvg.appendChild(el('rect', {
+          x: cX, y: cY, width: cW, height: cH,
+          fill: 'none',
+          stroke: '#F4F6F9',
+          'stroke-width': 1.75,
+        }));
+
+        // Dimension labels outside the canvas
+        const labelFont = {
+          'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+          'font-size': 13,
+          fill: '#C4CBD6',
+        };
+
+        previewSvg.appendChild(el('text', {
+          ...labelFont,
+          x: cX + cW / 2,
+          y: Math.max(16, Math.min(cY, sY) - 10),
+          'text-anchor': 'middle',
+          fill: '#FFFFFF',
+          'font-weight': 700,
+        }, tw + ' × ' + th + ' px'));
+
+        // Right/left/bottom inset callouts when showing safe zone
+        if (showSafe && safeZone && cW >= 65 && cH >= 65) {
+          const insetColor = '#FF758F';
+          const insetAttrs = {
+            'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+            'font-size': 12,
+            fill: insetColor,
+            'font-weight': 600,
+          };
+
+          // Top / Bottom label outside bottom of canvas
+          const bottomTextY = Math.min(viewH - 6, Math.max(cY + cH, sY + sH) + 19);
+          previewSvg.appendChild(el('text', {
+            ...insetAttrs,
+            x: cX + cW / 2,
+            y: bottomTextY,
+            'text-anchor': 'middle',
+          }, 'T:' + safeZone.top + '  R:' + safeZone.right + '  B:' + safeZone.bottom + '  L:' + safeZone.left));
+        }
+
+        // Source overflow readout badge in cover mode
+        if (fit.mode === 'cover' && (fit.offsetX < 0 || fit.offsetY < 0)) {
+          const cropX = Math.abs(fit.offsetX);
+          const cropY = Math.abs(fit.offsetY);
+          const cropLabel = cropX > 0
+            ? 'crop ' + cropX + 'px left/right'
+            : 'crop ' + cropY + 'px top/bottom';
+          previewSvg.appendChild(el('text', {
+            'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+            'font-size': 10,
+            fill: '#939CAD',
+            x: viewW - 8,
+            y: viewH - 8,
+            'text-anchor': 'end',
+          }, cropLabel));
+        }
+      }
+
+      function updateCalculator() {
+        const presetKey = presetSelect.value;
+        const tw = Number(targetWidthInput.value);
+        const th = Number(targetHeightInput.value);
+        const sw = Number(sourceWidthInput.value);
+        const sh = Number(sourceHeightInput.value);
+        const showSafe = showSafeZoneChk.checked;
+
+        if (!Number.isFinite(tw) || tw <= 0 || !Number.isFinite(th) || th <= 0 ||
+            !Number.isFinite(sw) || sw <= 0 || !Number.isFinite(sh) || sh <= 0) {
+          calcErrorEl.textContent = 'Width and height values must all be finite positive numbers.';
+          calcErrorEl.classList.add('visible');
+          return;
+        }
+        calcErrorEl.classList.remove('visible');
+
+        const ratio = getAspectRatio(tw, th);
+        const fit = calculateFitDimensions(sw, sh, tw, th, currentMode);
+        const safeZone = getSafeZoneForState(presetKey, tw, th);
+
+        stagePresetLabel.textContent = presetKey === 'custom' ? 'Custom Canvas' : presetKey;
+        stageTargetLabel.textContent = tw + ' × ' + th;
+        stageModeLabel.textContent = 'mode: ' + currentMode + ' · scale: ' + formatScale(fit.scale);
+
+        outRatio.textContent = ratio.ratio;
+        outRatioSub.textContent = 'decimal: ' + ratio.decimal.toFixed(4) + ' (' + ratio.width + ' × ' + ratio.height + ')';
+
+        outFitSize.textContent = fit.width + ' × ' + fit.height;
+        outFitSub.textContent = 'offset: (' + fit.offsetX + ', ' + fit.offsetY + ') · scale: ' + formatScale(fit.scale);
+
+        if (safeZone.kind === 'library') {
+          outSafeSize.textContent = safeZone.safeArea.width + ' × ' + safeZone.safeArea.height;
+          outSafeSub.textContent = 'T:' + safeZone.top + ' R:' + safeZone.right + ' B:' + safeZone.bottom + ' L:' + safeZone.left + ' · (' + safeZone.safeArea.x + ', ' + safeZone.safeArea.y + ')';
+          calcNoteEl.innerHTML = '<strong>getPinterestSafeZone(\'' + presetKey + '\'):</strong> ' + escapeHtml(safeZone.notes);
+        } else if (safeZone.kind === 'advisory') {
+          outSafeSize.textContent = 'N/A (SOCIAL_PRESETS)';
+          outSafeSub.textContent = 'Advisory 5% guide: ' + safeZone.safeArea.width + ' × ' + safeZone.safeArea.height;
+          calcNoteEl.innerHTML = '<strong>Note:</strong> ' + escapeHtml(safeZone.notes);
+        } else {
+          outSafeSize.textContent = safeZone.safeArea.width + ' × ' + safeZone.safeArea.height + '*';
+          outSafeSub.textContent = '*Preview guide — T:' + safeZone.top + ' R:' + safeZone.right + ' B:' + safeZone.bottom + ' L:' + safeZone.left;
+          calcNoteEl.innerHTML = '<strong>Custom canvas:</strong> ' + escapeHtml(safeZone.notes);
+        }
+
+        renderPreview(presetKey, tw, th, fit, safeZone, showSafe);
+        liveCodeEl.innerHTML = buildLiveSnippet(presetKey, tw, th, sw, sh, currentMode, safeZone);
+      }
+
+      function setMode(mode) {
+        currentMode = mode;
+        modeContainBtn.setAttribute('aria-pressed', String(mode === 'contain'));
+        modeCoverBtn.setAttribute('aria-pressed', String(mode === 'cover'));
+        updateCalculator();
+      }
+
+      function applyPreset(key) {
+        presetSelect.value = key;
+        if (ALL_PRESETS[key]) {
+          targetWidthInput.value = ALL_PRESETS[key].width;
+          targetHeightInput.value = ALL_PRESETS[key].height;
+        }
+        updateCalculator();
+      }
+
+      presetSelect.addEventListener('change', () => applyPreset(presetSelect.value));
+
+      function handleTargetInput() {
+        const tw = Number(targetWidthInput.value);
+        const th = Number(targetHeightInput.value);
+        const matched = Object.keys(ALL_PRESETS).find(
+          (k) => ALL_PRESETS[k].width === tw && ALL_PRESETS[k].height === th
+        );
+        presetSelect.value = matched || 'custom';
+        updateCalculator();
+      }
+
+      targetWidthInput.addEventListener('input', handleTargetInput);
+      targetHeightInput.addEventListener('input', handleTargetInput);
+      sourceWidthInput.addEventListener('input', updateCalculator);
+      sourceHeightInput.addEventListener('input', updateCalculator);
+      showSafeZoneChk.addEventListener('change', updateCalculator);
+      modeContainBtn.addEventListener('click', () => setMode('contain'));
+      modeCoverBtn.addEventListener('click', () => setMode('cover'));
+
+      swapSourceBtn.addEventListener('click', () => {
+        const tmp = sourceWidthInput.value;
+        sourceWidthInput.value = sourceHeightInput.value;
+        sourceHeightInput.value = tmp;
+        updateCalculator();
+      });
+
+      resetCalcBtn.addEventListener('click', () => {
+        sourceWidthInput.value = 2000;
+        sourceHeightInput.value = 1000;
+        showSafeZoneChk.checked = true;
+        currentMode = 'contain';
+        modeContainBtn.setAttribute('aria-pressed', 'true');
+        modeCoverBtn.setAttribute('aria-pressed', 'false');
+        applyPreset('standardPin');
+      });
+
+      document.querySelectorAll('.chip-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const parts = btn.dataset.src.split('x');
+          sourceWidthInput.value = parts[0];
+          sourceHeightInput.value = parts[1];
+          updateCalculator();
+        });
+      });
+
+      document.querySelectorAll('[data-load-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyPreset(btn.dataset.loadPreset);
+          document.getElementById('calculator').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      // Active TOC highlight using IntersectionObserver
+      const tocLinks = Array.from(document.querySelectorAll('.api-toc a'));
+      const apiEntries = Array.from(document.querySelectorAll('.api-entry'));
+      if ('IntersectionObserver' in window && tocLinks.length && apiEntries.length) {
+        const linkMap = new Map(tocLinks.map((a) => [a.getAttribute('href').slice(1), a]));
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              tocLinks.forEach((a) => a.classList.remove('active'));
+              const activeLink = linkMap.get(entry.target.id);
+              if (activeLink) activeLink.classList.add('active');
+            }
+          });
+        }, { rootMargin: '-20% 0px -65% 0px' });
+        apiEntries.forEach((el) => observer.observe(el));
+      }
+
+      // Initialize
+      updateCalculator();
+    })();
+  </script>
+</body>
+</html>
