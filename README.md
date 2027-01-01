@@ -151,6 +151,10 @@ const palette = extractDominantColors(pixels, 2);
 // ['#E60023', '#111827']
 ```
 
+## Publishing
+
+Releases are published from GitHub Actions using npm Trusted Publishing. In the package's npm settings, add a GitHub Actions trusted publisher for `af1095153-gif/kikpin-canvas-tools` with workflow filename `publish.yml` and allow direct publishing with `npm publish`.
+
 ## License
 
 MIT © 2027 [KikPin](https://kikpin.me)
