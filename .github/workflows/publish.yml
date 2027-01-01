@@ -23,16 +23,10 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Publish package
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          if [ -n "${NPM_TOKEN}" ]; then
-            export NODE_AUTH_TOKEN="${NPM_TOKEN}"
-          else
-            unset NODE_AUTH_TOKEN
-            CONFIG_FILE="${NPM_CONFIG_USERCONFIG:-${npm_config_userconfig:-}}"
-            if [ -n "${CONFIG_FILE}" ] && [ -f "${CONFIG_FILE}" ]; then
-              sed -i '/_authToken=/d' "${CONFIG_FILE}"
-            fi
+          unset NODE_AUTH_TOKEN
+          CONFIG_FILE="${NPM_CONFIG_USERCONFIG:-${npm_config_userconfig:-}}"
+          if [ -n "${CONFIG_FILE}" ] && [ -f "${CONFIG_FILE}" ]; then
+            sed -i '/_authToken=/d' "${CONFIG_FILE}"
           fi
           npm publish --access public
