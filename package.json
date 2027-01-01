@@ -1,6 +1,6 @@
 {
   "name": "kikpin-canvas-tools",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-dependency Pinterest dimension presets, safe-zone math, color palette extraction, and client-side HTML5 Canvas creator utilities by KikPin.",
   "license": "MIT",
   "author": "KikPin <contact@kikpin.me> (https://kikpin.me)",
